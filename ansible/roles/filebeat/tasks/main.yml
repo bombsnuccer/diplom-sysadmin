@@ -1,0 +1,37 @@
+---
+- name: Install docker.io
+  ansible.builtin.apt:
+    name: docker.io
+    state: present
+    update_cache: yes
+
+- name: Ensure docker is running
+  ansible.builtin.service:
+    name: docker
+    state: started
+    enabled: yes
+
+- name: Create filebeat config dir
+  ansible.builtin.file:
+    path: /etc/filebeat
+    state: directory
+    mode: "0755"
+
+- name: Deploy filebeat.yml
+  ansible.builtin.template:
+    src: filebeat.yml.j2
+    dest: /etc/filebeat/filebeat.yml
+    mode: "0644"
+
+- name: Run Filebeat container
+  ansible.builtin.shell: |
+    docker rm -f filebeat 2>/dev/null || true
+    docker run -d --name filebeat --restart unless-stopped --user root \
+      -v /etc/filebeat/filebeat.yml:/usr/share/filebeat/filebeat.yml:ro \
+      -v /var/log/nginx:/var/log/nginx:ro \
+      docker.elastic.co/beats/filebeat:8.11.4 \
+      filebeat -e --strict.perms=false
+  retries: 3
+  delay: 5
+  register: fb_res
+  until: fb_res.rc == 0

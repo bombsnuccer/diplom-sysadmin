@@ -1,0 +1,14 @@
+---
+- name: Deploy Zabbix Server
+  hosts: zabbix
+  become: yes
+  vars:
+    zabbix_db_password: "ZabbixDipl0m!"
+  roles:
+    - zabbix_server
+
+- name: Deploy Zabbix Agent 2 on all VMs
+  hosts: all
+  become: yes
+  roles:
+    - zabbix_agent

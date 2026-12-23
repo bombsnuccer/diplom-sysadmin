@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Дипломный проект — Системный администратор</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="card">
+    <h1>Отказоустойчивая инфраструктура в Yandex Cloud</h1>
+    <p>Статический сайт развёрнут на двух идентичных веб-серверах Nginx в зонах <code>ru-central1-a</code> и <code>ru-central1-d</code> за Application Load Balancer.</p>
+    <ul>
+      <li>IaC: Terraform + Ansible (FQDN <code>*.ru-central1.internal</code>)</li>
+      <li>Мониторинг: Zabbix (USE-метрики + Nginx)</li>
+      <li>Логирование: Filebeat → Elasticsearch → Kibana</li>
+      <li>Резервное копирование: ежедневные снапшоты (TTL 7 дней)</li>
+    </ul>
+  </main>
+</body>
+</html>

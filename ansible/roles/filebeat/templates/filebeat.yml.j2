@@ -1,0 +1,28 @@
+filebeat.inputs:
+  - type: filestream
+    id: nginx-access
+    enabled: true
+    paths:
+      - /var/log/nginx/access.log
+    fields:
+      log_type: access
+      web_host: "{{ inventory_hostname }}"
+    fields_under_root: true
+
+  - type: filestream
+    id: nginx-error
+    enabled: true
+    paths:
+      - /var/log/nginx/error.log
+    fields:
+      log_type: error
+      web_host: "{{ inventory_hostname }}"
+    fields_under_root: true
+
+setup.ilm.enabled: false
+setup.template.name: "nginx-logs"
+setup.template.pattern: "nginx-logs-*"
+
+output.elasticsearch:
+  hosts: ["http://elasticsearch.ru-central1.internal:9200"]
+  index: "nginx-logs-%{+yyyy.MM.dd}"

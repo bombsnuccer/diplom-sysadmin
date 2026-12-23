@@ -1,0 +1,68 @@
+---
+- name: Download Zabbix 7.0 repo package
+  ansible.builtin.get_url:
+    url: https://repo.zabbix.com/zabbix/7.0/ubuntu/pool/main/z/zabbix-release/zabbix-release_latest_7.0+ubuntu22.04_all.deb
+    dest: /tmp/zabbix-release.deb
+    mode: "0644"
+
+- name: Install Zabbix repo package
+  ansible.builtin.apt:
+    deb: /tmp/zabbix-release.deb
+
+- name: Install PostgreSQL and Zabbix Server packages
+  ansible.builtin.apt:
+    name:
+      - postgresql
+      - zabbix-server-pgsql
+      - zabbix-frontend-php
+      - php8.1-pgsql
+      - zabbix-apache-conf
+      - zabbix-sql-scripts
+    state: present
+    update_cache: yes
+
+- name: Ensure PostgreSQL is started
+  ansible.builtin.service:
+    name: postgresql
+    state: started
+    enabled: yes
+
+- name: Create zabbix DB user and database (idempotent)
+  ansible.builtin.shell: |
+    sudo -u postgres psql -tAc "SELECT 1 FROM pg_roles WHERE rolname='zabbix'" | grep -q 1 || \
+      sudo -u postgres psql -c "CREATE USER zabbix WITH PASSWORD '{{ zabbix_db_password }}';"
+    sudo -u postgres psql -tAc "SELECT 1 FROM pg_database WHERE datname='zabbix'" | grep -q 1 || \
+      sudo -u postgres psql -c "CREATE DATABASE zabbix OWNER zabbix;"
+  args:
+    executable: /bin/bash
+
+- name: Import Zabbix initial schema (only if DB is empty)
+  ansible.builtin.shell: |
+    if ! sudo -u postgres psql -d zabbix -tAc "SELECT to_regclass('public.users')" | grep -q users; then
+      zcat /usr/share/zabbix-sql-scripts/postgresql/server.sql.gz | PGPASSWORD='{{ zabbix_db_password }}' psql -h localhost -U zabbix -d zabbix
+    fi
+  args:
+    executable: /bin/bash
+
+- name: Set DBPassword in zabbix_server.conf
+  ansible.builtin.lineinfile:
+    path: /etc/zabbix/zabbix_server.conf
+    regexp: '^#?\s*DBPassword='
+    line: "DBPassword={{ zabbix_db_password }}"
+
+- name: Deploy Zabbix frontend config (skip web wizard)
+  ansible.builtin.template:
+    src: zabbix.conf.php.j2
+    dest: /etc/zabbix/web/zabbix.conf.php
+    owner: www-data
+    group: www-data
+    mode: "0600"
+
+- name: Restart and enable Zabbix Server and Apache2
+  ansible.builtin.service:
+    name: "{{ item }}"
+    state: restarted
+    enabled: yes
+  loop:
+    - zabbix-server
+    - apache2

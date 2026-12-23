@@ -1,0 +1,37 @@
+---
+- name: Install docker.io
+  ansible.builtin.apt:
+    name: docker.io
+    state: present
+    update_cache: yes
+
+- name: Configure Docker registry mirrors
+  ansible.builtin.copy:
+    dest: /etc/docker/daemon.json
+    content: |
+      {
+        "registry-mirrors": [
+          "https://dockerhub.timeweb.cloud",
+          "https://mirror.gcr.io"
+        ]
+      }
+    mode: "0644"
+
+- name: Restart and enable docker
+  ansible.builtin.service:
+    name: docker
+    state: restarted
+    enabled: yes
+
+- name: Run Kibana container
+  ansible.builtin.shell: |
+    docker rm -f kibana 2>/dev/null || true
+    docker run -d --name kibana --restart unless-stopped \
+      -p 5601:5601 \
+      -e "ELASTICSEARCH_HOSTS=http://elasticsearch.ru-central1.internal:9200" \
+      -e "SERVER_HOST=0.0.0.0" \
+      kibana:8.11.4
+  retries: 3
+  delay: 5
+  register: kibana_res
+  until: kibana_res.rc == 0
