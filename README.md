@@ -18,9 +18,9 @@
 ## 3. Ход работы и проверка работоспособности
 
 ### 3.1. Инфраструктура и Security Groups (Terraform)
-[docs/img/01-yc-vms.png]
+![docs/img/01-yc-vms.png](docs/img/01-yc-vms.png)
 
-[docs/img/02-yc-network-sg.png]
+![docs/img/02-yc-network-sg.png](docs/img/02-yc-network-sg.png)
 
 ### 3.2. Проверка сайта и балансировщика (`curl -v`)
 ```text
@@ -36,14 +36,14 @@ server: ycalb
 x-served-by: web-2
 ```
 
-[docs/img/04-alb-site.png]
+![docs/img/04-alb-site.png](docs/img/04-alb-site.png)
 
-[docs/img/05-alb-health.png]
+![docs/img/05-alb-health.png](docs/img/05-alb-health.png)
 
 ### 3.3. Мониторинг Zabbix (все 6 хостов и USE-дашборд)
-[docs/img/06-zabbix-hosts.png]
+![docs/img/06-zabbix-hosts.png](docs/img/06-zabbix-hosts.png)
 
-[docs/img/07-zabbix-use-dashboard.png]
+![docs/img/07-zabbix-use-dashboard.png](docs/img/07-zabbix-use-dashboard.png)
 
 ### 3.4. Сбор и просмотр логов (Filebeat -> Elasticsearch -> Kibana)
 ```text
@@ -51,7 +51,7 @@ $ curl -s http://127.0.0.1:9200/_cat/indices?v | grep nginx
 yellow open .ds-nginx-logs-2026.12.23-2026.12.23-000001  1  1  9130  0  2mb  2mb
 ```
 
-[docs/img/08-kibana-nginx-logs.png]
+![docs/img/08-kibana-nginx-logs.png](docs/img/08-kibana-nginx-logs.png)
 
 ### 3.5. Резервное копирование (ежедневные снапшоты, TTL 7 дней)
 ```text
@@ -63,4 +63,4 @@ schedule_policy:
 retention_period: 604800s
 ```
 
-[docs/img/09-snapshots.png]
+![docs/img/09-snapshots.png](docs/img/09-snapshots.png)
